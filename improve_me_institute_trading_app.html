@@ -1,0 +1,695 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #D4A843;
+    --gold-light: #F5E6C0;
+    --navy: #0D1B2E;
+    --navy-mid: #1A2D4A;
+    --navy-light: #243B5C;
+    --teal: #1DBFA0;
+    --teal-light: #E1F5EE;
+    --text: #0D1B2E;
+    --text-muted: #5F7089;
+    --bg: #F7F9FC;
+    --card: #FFFFFF;
+    --border: rgba(13,27,46,0.1);
+    --font-head: 'Sora', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  .app { font-family: var(--font-body); background: var(--bg); min-height: 600px; display: flex; flex-direction: column; }
+
+  /* TOP NAV */
+  .topbar {
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; height: 52px; flex-shrink: 0;
+  }
+  .topbar-logo { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--gold); letter-spacing: 0.5px; }
+  .topbar-logo span { color: #fff; font-weight: 400; }
+  .topbar-nav { display: flex; gap: 4px; }
+  .tnav-btn {
+    font-family: var(--font-body); font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.55); background: none; border: none;
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .tnav-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .tnav-btn.active { color: var(--gold); background: rgba(212,168,67,0.12); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--navy); }
+  .badge { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; flex: 1; min-height: 0; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 200px; background: var(--navy-mid); flex-shrink: 0;
+    padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sidebar-section { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3); letter-spacing: 1px; padding: 8px 8px 4px; margin-top: 8px; }
+  .sidebar-section:first-child { margin-top: 0; }
+  .snav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    font-family: var(--font-body); font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.55); background: none; border: none;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; text-align: left;
+    transition: all 0.15s;
+  }
+  .snav-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .snav-btn.active { color: #fff; background: rgba(212,168,67,0.15); }
+  .snav-btn.active .sicon { color: var(--gold); }
+  .sicon { font-size: 14px; width: 18px; text-align: center; }
+  .snav-dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 20px; min-width: 0; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ---- DASHBOARD PAGE ---- */
+  .page-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .hero-left {}
+  .hero-greeting { font-size: 12px; color: var(--gold); font-weight: 500; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .hero-name { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .hero-desc { font-size: 13px; color: rgba(255,255,255,0.55); max-width: 260px; }
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .xp-badge { background: rgba(212,168,67,0.15); border: 1px solid rgba(212,168,67,0.3); border-radius: 20px; padding: 6px 14px; }
+  .xp-label { font-size: 10px; color: var(--gold); font-weight: 600; letter-spacing: 0.5px; }
+  .xp-val { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--gold); text-align: right; }
+  .streak { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--card); border-radius: 10px; border: 0.5px solid var(--border); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+  .stat-val { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-sub { font-size: 11px; margin-top: 2px; }
+  .stat-up { color: var(--teal); }
+  .stat-down { color: #E24B4A; }
+
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--card); border-radius: 12px; border: 0.5px solid var(--border); padding: 16px; }
+  .card-title { font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+  .lesson-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .lesson-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .lesson-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .li-blue { background: #EBF4FF; }
+  .li-green { background: var(--teal-light); }
+  .li-amber { background: #FFF3E0; }
+  .li-purple { background: #F0EEFF; }
+  .lesson-info { flex: 1; min-width: 0; }
+  .lesson-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .lesson-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .prog-bar-wrap { height: 4px; background: #EEF2F7; border-radius: 2px; margin-top: 4px; }
+  .prog-bar { height: 100%; border-radius: 2px; }
+  .pb-blue { background: #378ADD; }
+  .pb-green { background: var(--teal); }
+  .pb-amber { background: var(--gold); }
+  .pb-purple { background: #7F77DD; }
+  .lesson-pct { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+  .activity-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
+  .act-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .ad-teal { background: var(--teal); }
+  .ad-gold { background: var(--gold); }
+  .ad-blue { background: #378ADD; }
+  .act-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+  .act-time { font-size: 11px; color: var(--text-muted); }
+
+  /* ---- LESSONS PAGE ---- */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-pill {
+    font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 20px;
+    border: 0.5px solid var(--border); background: var(--card); color: var(--text-muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .filter-pill:hover { border-color: var(--gold); color: var(--navy); }
+  .filter-pill.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+
+  .lessons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lesson-card { background: var(--card); border-radius: 12px; border: 0.5px solid var(--border); overflow: hidden; cursor: pointer; transition: all 0.15s; }
+  .lesson-card:hover { border-color: rgba(212,168,67,0.4); transform: translateY(-1px); }
+  .lc-thumb { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .lc-stocks { background: linear-gradient(135deg, #EBF4FF, #DDEEFF); }
+  .lc-options { background: linear-gradient(135deg, #E1F5EE, #CCEEDD); }
+  .lc-futures { background: linear-gradient(135deg, #FFF3E0, #FFE8C0); }
+  .lc-saving { background: linear-gradient(135deg, #F0EEFF, #E4DEFF); }
+  .lc-budgeting { background: linear-gradient(135deg, #FCEAF0, #F9D5E4); }
+  .lc-crypto { background: linear-gradient(135deg, #F7F9FC, #EEF2F7); }
+  .lc-body { padding: 12px 14px; }
+  .lc-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 6px; }
+  .tag-beginner { background: var(--teal-light); color: #0F6E56; }
+  .tag-intermediate { background: #FFF3E0; color: #854F0B; }
+  .tag-advanced { background: #F0EEFF; color: #3C3489; }
+  .lc-name { font-family: var(--font-head); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .lc-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .lc-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); }
+  .lc-dur { font-size: 11px; color: var(--text-muted); }
+  .lc-badge { font-size: 11px; font-weight: 600; color: var(--teal); }
+  .lc-badge-locked { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+  /* ---- TRADING PAGE ---- */
+  .trading-banner { background: var(--navy); border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .tb-label { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .tb-val { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: #fff; }
+  .tb-sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+  .tb-stats { display: flex; gap: 20px; }
+  .tb-stat { text-align: center; }
+  .tb-stat-val { font-family: var(--font-head); font-size: 15px; font-weight: 600; }
+  .tb-stat-lbl { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+
+  .trading-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .stock-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .stock-row:last-child { border-bottom: none; }
+  .stock-ticker { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--text); width: 44px; }
+  .stock-name { font-size: 12px; color: var(--text-muted); flex: 1; }
+  .stock-price { font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--text); }
+  .stock-chg { font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .chg-up { color: var(--teal); }
+  .chg-dn { color: #E24B4A; }
+
+  .order-form { display: flex; flex-direction: column; gap: 10px; }
+  .of-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+  .of-input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 0.5px solid var(--border); background: var(--bg); font-size: 13px; font-family: var(--font-body); color: var(--text); outline: none; }
+  .of-input:focus { border-color: var(--gold); }
+  .of-seg { display: flex; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .of-seg-btn { flex: 1; padding: 7px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; background: var(--card); color: var(--text-muted); }
+  .of-seg-btn.active-buy { background: var(--teal); color: #fff; }
+  .of-seg-btn.active-sell { background: #E24B4A; color: #fff; }
+  .submit-btn { width: 100%; padding: 10px; border-radius: 8px; border: none; font-family: var(--font-head); font-size: 13px; font-weight: 600; cursor: pointer; background: var(--navy); color: var(--gold); transition: all 0.15s; }
+  .submit-btn:hover { background: var(--navy-light); }
+
+  .portfolio-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .portfolio-row:last-child { border-bottom: none; }
+  .port-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .port-ticker { font-family: var(--font-head); font-size: 13px; font-weight: 700; width: 40px; color: var(--text); }
+  .port-shares { font-size: 12px; color: var(--text-muted); flex: 1; }
+  .port-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .port-ret { font-size: 11px; font-weight: 600; }
+
+  /* ---- PROGRESS PAGE ---- */
+  .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .prog-card { background: var(--card); border-radius: 12px; border: 0.5px solid var(--border); padding: 16px; text-align: center; }
+  .ring-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 10px; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: #EEF2F7; stroke-width: 6; }
+  .ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.8s; }
+  .ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--text); }
+  .prog-card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .prog-card-sub { font-size: 11px; color: var(--text-muted); }
+
+  .achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .ach-card { background: var(--card); border-radius: 10px; border: 0.5px solid var(--border); padding: 14px; text-align: center; }
+  .ach-card.locked { opacity: 0.45; }
+  .ach-icon { font-size: 26px; margin-bottom: 6px; }
+  .ach-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .ach-desc { font-size: 11px; color: var(--text-muted); }
+
+  /* ---- TEACHER PAGE ---- */
+  .teacher-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .student-table { background: var(--card); border-radius: 12px; border: 0.5px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+  .st-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 8px; padding: 10px 16px; background: var(--bg); border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.5px; }
+  .st-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 8px; padding: 11px 16px; border-bottom: 0.5px solid var(--border); align-items: center; }
+  .st-row:last-child { border-bottom: none; }
+  .st-name-wrap { display: flex; align-items: center; gap: 8px; }
+  .st-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .st-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .st-grade { font-size: 12px; color: var(--text-muted); }
+  .st-cell { font-size: 12px; color: var(--text); }
+  .st-prog-mini { height: 4px; border-radius: 2px; background: #EEF2F7; }
+  .st-prog-fill { height: 100%; border-radius: 2px; background: var(--teal); }
+  .st-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  .s-active { background: var(--teal-light); color: #0F6E56; }
+  .s-ontrack { background: #EBF4FF; color: #185FA5; }
+  .s-atrisk { background: #FCEBEB; color: #A32D2D; }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-logo">Improve<span>ME</span> Institute</div>
+    <div class="topbar-nav">
+      <button class="tnav-btn active" onclick="switchView('student')">Student View</button>
+      <button class="tnav-btn" onclick="switchView('teacher')">Teacher View</button>
+    </div>
+    <div class="topbar-right">
+      <div class="badge">Grade 8 · Age 14</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-section">LEARN</div>
+      <button class="snav-btn active" onclick="switchPage('dashboard')"><span class="sicon">⊞</span>Dashboard<span class="snav-dot" id="dot-dashboard"></span></button>
+      <button class="snav-btn" onclick="switchPage('lessons')"><span class="sicon">▤</span>Lessons</button>
+      <button class="snav-btn" onclick="switchPage('progress')"><span class="sicon">◎</span>My Progress</button>
+
+      <div class="sidebar-section">TRADE</div>
+      <button class="snav-btn" onclick="switchPage('trading')"><span class="sicon">↗</span>Paper Trading</button>
+
+      <div class="sidebar-section">TEACHER</div>
+      <button class="snav-btn" id="teacher-nav" onclick="switchPage('teacher')" style="display:none"><span class="sicon">◫</span>Class Dashboard</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="hero-banner">
+          <div class="hero-left">
+            <div class="hero-greeting">WELCOME BACK</div>
+            <div class="hero-name">Ahmed Al-Khalid</div>
+            <div class="hero-desc">You're on a 5-day learning streak. Keep it up to unlock the Futures module!</div>
+          </div>
+          <div class="hero-right">
+            <div class="xp-badge">
+              <div class="xp-label">XP POINTS</div>
+              <div class="xp-val">2,340</div>
+            </div>
+            <div class="streak" style="color:rgba(255,255,255,0.45);font-size:12px;">🔥 5-day streak</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Lessons Done</div>
+            <div class="stat-val">6</div>
+            <div class="stat-sub stat-up">of 10 total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Quiz Score</div>
+            <div class="stat-val">84%</div>
+            <div class="stat-sub stat-up">+6% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Paper Trades</div>
+            <div class="stat-val">12</div>
+            <div class="stat-sub stat-up">$340 gain</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rank in Class</div>
+            <div class="stat-val">#3</div>
+            <div class="stat-sub stat-down">was #2</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Continue Learning</div>
+            <div class="lesson-item">
+              <div class="lesson-icon li-blue">📈</div>
+              <div class="lesson-info">
+                <div class="lesson-name">How Stocks Work</div>
+                <div class="lesson-meta">Stocks · Beginner</div>
+                <div class="prog-bar-wrap"><div class="prog-bar pb-blue" style="width:100%"></div></div>
+              </div>
+              <div class="lesson-pct" style="color:var(--teal)">Done</div>
+            </div>
+            <div class="lesson-item">
+              <div class="lesson-icon li-amber">⚙️</div>
+              <div class="lesson-info">
+                <div class="lesson-name">Options Explained</div>
+                <div class="lesson-meta">Options · Intermediate</div>
+                <div class="prog-bar-wrap"><div class="prog-bar pb-amber" style="width:68%"></div></div>
+              </div>
+              <div class="lesson-pct">68%</div>
+            </div>
+            <div class="lesson-item">
+              <div class="lesson-icon li-purple">🌐</div>
+              <div class="lesson-info">
+                <div class="lesson-name">Futures & Commodities</div>
+                <div class="lesson-meta">Futures · Advanced</div>
+                <div class="prog-bar-wrap"><div class="prog-bar pb-purple" style="width:15%"></div></div>
+              </div>
+              <div class="lesson-pct">15%</div>
+            </div>
+            <div class="lesson-item">
+              <div class="lesson-icon li-green">💰</div>
+              <div class="lesson-info">
+                <div class="lesson-name">Saving & Compound Interest</div>
+                <div class="lesson-meta">Basics · Beginner</div>
+                <div class="prog-bar-wrap"><div class="prog-bar pb-green" style="width:100%"></div></div>
+              </div>
+              <div class="lesson-pct" style="color:var(--teal)">Done</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Recent Activity</div>
+            <div class="activity-item">
+              <div class="act-dot ad-teal"></div>
+              <div><div class="act-text">Completed quiz: "What is a stock?" — 9/10 correct</div><div class="act-time">2 hours ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot ad-gold"></div>
+              <div><div class="act-text">Paper traded: Bought 5 shares of AAPL at $185</div><div class="act-time">Yesterday</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot ad-blue"></div>
+              <div><div class="act-text">Unlocked new theme: Space Finance</div><div class="act-time">2 days ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot ad-teal"></div>
+              <div><div class="act-text">Earned badge: "First Trade" — paper trading milestone</div><div class="act-time">3 days ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot ad-gold"></div>
+              <div><div class="act-text">Reached Level 5 — Investor tier unlocked</div><div class="act-time">4 days ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSONS PAGE -->
+      <div class="page" id="page-lessons">
+        <div class="page-title">Lessons</div>
+        <div class="page-sub">Personalized for you · Age 14 · Sports & Technology themes</div>
+        <div class="filter-row">
+          <button class="filter-pill active">All</button>
+          <button class="filter-pill">Beginner</button>
+          <button class="filter-pill">Intermediate</button>
+          <button class="filter-pill">Advanced</button>
+          <button class="filter-pill">Stocks</button>
+          <button class="filter-pill">Options</button>
+          <button class="filter-pill">Futures</button>
+        </div>
+        <div class="lessons-grid">
+          <div class="lesson-card">
+            <div class="lc-thumb lc-stocks">📊</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-beginner">BEGINNER</div>
+              <div class="lc-name">How Stocks Work</div>
+              <div class="lc-desc">Learn what a stock is, how companies list, and how prices move.</div>
+              <div class="lc-footer"><span class="lc-dur">15 min</span><span class="lc-badge">✓ Completed</span></div>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <div class="lc-thumb lc-saving">💎</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-beginner">BEGINNER</div>
+              <div class="lc-name">Saving & Interest</div>
+              <div class="lc-desc">Understand simple vs compound interest and why starting early matters.</div>
+              <div class="lc-footer"><span class="lc-dur">12 min</span><span class="lc-badge">✓ Completed</span></div>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <div class="lc-thumb lc-options">⚙️</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-intermediate">INTERMEDIATE</div>
+              <div class="lc-name">Options Explained</div>
+              <div class="lc-desc">Calls, puts, strike prices — demystified with real-world analogies.</div>
+              <div class="lc-footer"><span class="lc-dur">20 min</span><span class="lc-badge" style="color:var(--gold)">68% done</span></div>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <div class="lc-thumb lc-budgeting">📋</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-beginner">BEGINNER</div>
+              <div class="lc-name">Budgeting Basics</div>
+              <div class="lc-desc">Build your first budget and learn about needs vs wants.</div>
+              <div class="lc-footer"><span class="lc-dur">10 min</span><span class="lc-badge">✓ Completed</span></div>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <div class="lc-thumb lc-futures">🌐</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-advanced">ADVANCED</div>
+              <div class="lc-name">Futures & Commodities</div>
+              <div class="lc-desc">Oil, gold, wheat — how commodity markets work and who uses them.</div>
+              <div class="lc-footer"><span class="lc-dur">25 min</span><span class="lc-badge" style="color:var(--gold)">15% done</span></div>
+            </div>
+          </div>
+          <div class="lesson-card" style="opacity:0.6">
+            <div class="lc-thumb lc-crypto">🔒</div>
+            <div class="lc-body">
+              <div class="lc-tag tag-advanced">ADVANCED</div>
+              <div class="lc-name">Risk Management</div>
+              <div class="lc-desc">Diversification, stop-losses, and protecting your portfolio.</div>
+              <div class="lc-footer"><span class="lc-dur">22 min</span><span class="lc-badge-locked">🔒 Locked</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRADING PAGE -->
+      <div class="page" id="page-trading">
+        <div class="page-title">Paper Trading</div>
+        <div class="page-sub">Practice with $1,000,000 virtual cash · powered by IBKR Student Trading Lab</div>
+
+        <div class="trading-banner">
+          <div>
+            <div class="tb-label">PORTFOLIO VALUE</div>
+            <div class="tb-val">$1,003,420</div>
+            <div class="tb-sub">Started at $1,000,000 · All time gain: +$3,420</div>
+          </div>
+          <div class="tb-stats">
+            <div class="tb-stat">
+              <div class="tb-stat-val" style="color:var(--teal)">+0.34%</div>
+              <div class="tb-stat-lbl">TODAY</div>
+            </div>
+            <div class="tb-stat">
+              <div class="tb-stat-val" style="color:var(--teal)">+$3,420</div>
+              <div class="tb-stat-lbl">ALL TIME</div>
+            </div>
+            <div class="tb-stat">
+              <div class="tb-stat-val" style="color:#fff">12</div>
+              <div class="tb-stat-lbl">TRADES</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trading-grid">
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-title">Market Watch</div>
+              <div class="stock-row"><span class="stock-ticker">AAPL</span><span class="stock-name">Apple Inc.</span><span class="stock-price">$185.20</span><span class="stock-chg chg-up">+1.2%</span></div>
+              <div class="stock-row"><span class="stock-ticker">MSFT</span><span class="stock-name">Microsoft</span><span class="stock-price">$412.50</span><span class="stock-chg chg-up">+0.8%</span></div>
+              <div class="stock-row"><span class="stock-ticker">TSLA</span><span class="stock-name">Tesla</span><span class="stock-price">$248.10</span><span class="stock-chg chg-dn">-2.1%</span></div>
+              <div class="stock-row"><span class="stock-ticker">AMZN</span><span class="stock-name">Amazon</span><span class="stock-price">$195.80</span><span class="stock-chg chg-up">+0.4%</span></div>
+              <div class="stock-row"><span class="stock-ticker">NVDA</span><span class="stock-name">Nvidia</span><span class="stock-price">$875.00</span><span class="stock-chg chg-up">+3.5%</span></div>
+            </div>
+            <div class="card">
+              <div class="card-title">My Portfolio</div>
+              <div class="portfolio-row"><div class="port-color" style="background:#378ADD"></div><span class="port-ticker">AAPL</span><span class="port-shares">5 shares</span><span class="port-val">$926</span><span class="port-ret chg-up">+$51</span></div>
+              <div class="portfolio-row"><div class="port-color" style="background:var(--teal)"></div><span class="port-ticker">MSFT</span><span class="port-shares">2 shares</span><span class="port-val">$825</span><span class="port-ret chg-up">+$125</span></div>
+              <div class="portfolio-row"><div class="port-color" style="background:var(--gold)"></div><span class="port-ticker">NVDA</span><span class="port-shares">1 share</span><span class="port-val">$875</span><span class="port-ret chg-up">+$75</span></div>
+              <div class="portfolio-row"><div class="port-color" style="background:#E24B4A"></div><span class="port-ticker">TSLA</span><span class="port-shares">3 shares</span><span class="port-val">$744</span><span class="port-ret chg-dn">-$106</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="height:fit-content">
+            <div class="card-title">Place an Order</div>
+            <div class="order-form">
+              <div>
+                <div class="of-label">ORDER TYPE</div>
+                <div class="of-seg">
+                  <button class="of-seg-btn active-buy" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.className='of-seg-btn');this.className='of-seg-btn active-buy'">BUY</button>
+                  <button class="of-seg-btn" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.className='of-seg-btn');this.className='of-seg-btn active-sell'">SELL</button>
+                </div>
+              </div>
+              <div>
+                <div class="of-label">TICKER SYMBOL</div>
+                <input class="of-input" placeholder="e.g. AAPL" value="AAPL">
+              </div>
+              <div>
+                <div class="of-label">QUANTITY</div>
+                <input class="of-input" placeholder="Number of shares" value="5">
+              </div>
+              <div>
+                <div class="of-label">ORDER TYPE</div>
+                <select class="of-input" style="cursor:pointer">
+                  <option>Market Order</option>
+                  <option>Limit Order</option>
+                  <option>Stop Loss</option>
+                </select>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:10px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--text-muted)">Est. Cost</span><span style="font-weight:600;color:var(--text)">$926.00</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Cash Available</span><span style="font-weight:600;color:var(--teal)">$999,830</span></div>
+              </div>
+              <button class="submit-btn">Place Paper Trade</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS PAGE -->
+      <div class="page" id="page-progress">
+        <div class="page-title">My Progress</div>
+        <div class="page-sub">Keep learning to unlock badges and climb the leaderboard</div>
+
+        <div class="prog-grid">
+          <div class="prog-card">
+            <div class="ring-wrap">
+              <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="29"/>
+                <circle class="ring-fg" cx="35" cy="35" r="29" stroke="#378ADD" stroke-dasharray="182" stroke-dashoffset="45"/>
+              </svg>
+              <div class="ring-label">75%</div>
+            </div>
+            <div class="prog-card-title">Overall Progress</div>
+            <div class="prog-card-sub">6 of 8 topics started</div>
+          </div>
+          <div class="prog-card">
+            <div class="ring-wrap">
+              <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="29"/>
+                <circle class="ring-fg" cx="35" cy="35" r="29" stroke="var(--teal)" stroke-dasharray="182" stroke-dashoffset="36"/>
+              </svg>
+              <div class="ring-label">84%</div>
+            </div>
+            <div class="prog-card-title">Quiz Average</div>
+            <div class="prog-card-sub">Across 6 completed quizzes</div>
+          </div>
+          <div class="prog-card">
+            <div class="ring-wrap">
+              <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="29"/>
+                <circle class="ring-fg" cx="35" cy="35" r="29" stroke="var(--gold)" stroke-dasharray="182" stroke-dashoffset="91"/>
+              </svg>
+              <div class="ring-label">50%</div>
+            </div>
+            <div class="prog-card-title">Trading Score</div>
+            <div class="prog-card-sub">12 trades · +0.34% return</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Topic Mastery</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text)">Stocks</span><span style="font-weight:600;color:var(--teal)">100%</span></div><div class="prog-bar-wrap" style="height:6px"><div class="prog-bar pb-blue" style="width:100%;height:100%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text)">Saving & Budgeting</span><span style="font-weight:600;color:var(--teal)">100%</span></div><div class="prog-bar-wrap" style="height:6px"><div class="prog-bar pb-green" style="width:100%;height:100%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text)">Options</span><span style="font-weight:600;color:var(--gold)">68%</span></div><div class="prog-bar-wrap" style="height:6px"><div class="prog-bar pb-amber" style="width:68%;height:100%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text)">Futures</span><span style="font-weight:600;color:var(--text-muted)">15%</span></div><div class="prog-bar-wrap" style="height:6px"><div class="prog-bar pb-purple" style="width:15%;height:100%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text)">Risk Management</span><span style="font-weight:600;color:var(--text-muted)">Locked</span></div><div class="prog-bar-wrap" style="height:6px"><div class="prog-bar" style="width:0%;height:100%;background:#EEF2F7"></div></div></div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-bottom:12px">Badges & Achievements</div>
+        <div class="achievements-grid">
+          <div class="ach-card"><div class="ach-icon">🎓</div><div class="ach-name">First Lesson</div><div class="ach-desc">Completed your first module</div></div>
+          <div class="ach-card"><div class="ach-icon">📈</div><div class="ach-name">First Trade</div><div class="ach-desc">Placed your first paper trade</div></div>
+          <div class="ach-card"><div class="ach-icon">🔥</div><div class="ach-name">5-Day Streak</div><div class="ach-desc">Learned 5 days in a row</div></div>
+          <div class="ach-card"><div class="ach-icon">💰</div><div class="ach-name">Investor</div><div class="ach-desc">Reached Level 5</div></div>
+          <div class="ach-card locked"><div class="ach-icon">🏆</div><div class="ach-name">Quiz Master</div><div class="ach-desc">Score 90%+ on 5 quizzes</div></div>
+          <div class="ach-card locked"><div class="ach-icon">🚀</div><div class="ach-name">Top Trader</div><div class="ach-desc">Rank #1 in class</div></div>
+          <div class="ach-card locked"><div class="ach-icon">🌟</div><div class="ach-name">All Lessons</div><div class="ach-desc">Complete all 10 lessons</div></div>
+          <div class="ach-card locked"><div class="ach-icon">💎</div><div class="ach-name">Diamond</div><div class="ach-desc">2500+ XP earned</div></div>
+        </div>
+      </div>
+
+      <!-- TEACHER PAGE -->
+      <div class="page" id="page-teacher">
+        <div class="page-title">Class Dashboard</div>
+        <div class="page-sub">Grade 8B · 28 students · GEMS Dubai</div>
+
+        <div class="teacher-stats">
+          <div class="stat-card"><div class="stat-label">Active Students</div><div class="stat-val">24</div><div class="stat-sub stat-up">of 28 enrolled</div></div>
+          <div class="stat-card"><div class="stat-label">Avg. Completion</div><div class="stat-val">62%</div><div class="stat-sub stat-up">+8% this week</div></div>
+          <div class="stat-card"><div class="stat-label">Avg. Quiz Score</div><div class="stat-val">79%</div><div class="stat-sub">class average</div></div>
+          <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">183</div><div class="stat-sub">paper trades placed</div></div>
+        </div>
+
+        <div class="student-table">
+          <div class="st-header">
+            <span>STUDENT</span><span>PROGRESS</span><span>QUIZ AVG</span><span>TRADES</span><span>STATUS</span>
+          </div>
+          <div class="st-row">
+            <div class="st-name-wrap"><div class="st-avatar" style="background:#EBF4FF;color:#185FA5">AK</div><div><div class="st-name">Ahmed Al-Khalid</div><div class="st-grade">Grade 8</div></div></div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px">75%</div><div class="st-prog-mini"><div class="st-prog-fill" style="width:75%"></div></div></div>
+            <div class="st-cell">84%</div>
+            <div class="st-cell">12</div>
+            <div><span class="st-status s-active">Active</span></div>
+          </div>
+          <div class="st-row">
+            <div class="st-name-wrap"><div class="st-avatar" style="background:#E1F5EE;color:#0F6E56">SA</div><div><div class="st-name">Sara Al-Ansari</div><div class="st-grade">Grade 8</div></div></div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px">90%</div><div class="st-prog-mini"><div class="st-prog-fill" style="width:90%"></div></div></div>
+            <div class="st-cell">92%</div>
+            <div class="st-cell">18</div>
+            <div><span class="st-status s-active">Active</span></div>
+          </div>
+          <div class="st-row">
+            <div class="st-name-wrap"><div class="st-avatar" style="background:#FFF3E0;color:#854F0B">MH</div><div><div class="st-name">Mohammed Hassan</div><div class="st-grade">Grade 8</div></div></div>
+            <div><div style="font-size:12px;font-weight:600;color:#378ADD;margin-bottom:3px">55%</div><div class="st-prog-mini"><div class="st-prog-fill" style="width:55%;background:#378ADD"></div></div></div>
+            <div class="st-cell">71%</div>
+            <div class="st-cell">7</div>
+            <div><span class="st-status s-ontrack">On Track</span></div>
+          </div>
+          <div class="st-row">
+            <div class="st-name-wrap"><div class="st-avatar" style="background:#FCEBEB;color:#A32D2D">LA</div><div><div class="st-name">Layla Al-Rashidi</div><div class="st-grade">Grade 8</div></div></div>
+            <div><div style="font-size:12px;font-weight:600;color:#E24B4A;margin-bottom:3px">22%</div><div class="st-prog-mini"><div class="st-prog-fill" style="width:22%;background:#E24B4A"></div></div></div>
+            <div class="st-cell">58%</div>
+            <div class="st-cell">2</div>
+            <div><span class="st-status s-atrisk">At Risk</span></div>
+          </div>
+          <div class="st-row">
+            <div class="st-name-wrap"><div class="st-avatar" style="background:#F0EEFF;color:#3C3489">KN</div><div><div class="st-name">Khalid Al-Nasser</div><div class="st-grade">Grade 8</div></div></div>
+            <div><div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px">81%</div><div class="st-prog-mini"><div class="st-prog-fill" style="width:81%"></div></div></div>
+            <div class="st-cell">88%</div>
+            <div class="st-cell">15</div>
+            <div><span class="st-status s-active">Active</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchView(v) {
+    document.querySelectorAll('.tnav-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    const teacherNav = document.getElementById('teacher-nav');
+    const topRight = document.querySelector('.topbar-right');
+    if (v === 'teacher') {
+      teacherNav.style.display = 'flex';
+      topRight.querySelector('.badge').textContent = 'Mrs. Al-Zaabi · Grade 8B';
+      topRight.querySelector('.avatar').textContent = 'TZ';
+      switchPage('teacher');
+    } else {
+      teacherNav.style.display = 'none';
+      topRight.querySelector('.badge').textContent = 'Grade 8 · Age 14';
+      topRight.querySelector('.avatar').textContent = 'AK';
+      switchPage('dashboard');
+    }
+  }
+
+  function switchPage(p) {
+    document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+    document.querySelectorAll('.snav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + p).classList.add('active');
+    document.querySelectorAll('.snav-btn').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + p + "'")) {
+        b.classList.add('active');
+      }
+    });
+    document.querySelectorAll('.snav-dot').forEach(d => d.remove());
+    if (p === 'dashboard') {
+      const db = document.querySelector('.snav-btn.active');
+      if (db) { const dot = document.createElement('span'); dot.className = 'snav-dot'; db.appendChild(dot); }
+    }
+  }
+
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
